@@ -1,0 +1,522 @@
+
+<div class="card shadow-sm">
+
+  <div class="card-header d-flex justify-content-between align-items-center">
+
+    <h4 class="mb-0">Employee Management</h4>
+
+    <button
+      class="btn btn-primary"
+      data-bs-toggle="modal"
+      data-bs-target="#employeeModal"
+      (click)="onAddEmployee()">
+
+      <i class="bi bi-plus-circle me-1"></i>
+      Add Employee
+
+    </button>
+
+  </div>
+
+  <div class="card-body">
+
+    <!-- Search -->
+    <div class="row mb-3">
+
+      <div class="col-md-4 ms-auto">
+
+        <input
+          class="form-control"
+          placeholder="Search employee..."
+          [(ngModel)]="searchText"
+          (ngModelChange)="filterEmployees()">
+
+      </div>
+
+    </div>
+
+    <!-- Loading -->
+    @if (isLoading) {
+      <div class="text-center py-4">
+        <div class="spinner-border text-primary"></div>
+        <p class="mt-2">Loading employees...</p>
+      </div>
+    }
+
+    <!-- Table -->
+    @if (!isLoading) {
+
+      <div class="table-responsive">
+
+        <table class="table table-hover table-striped align-middle">
+
+          <thead class="table-dark">
+            <tr>
+              <th>ID</th>
+              <th>Employee Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Department</th>
+              <th>Joining Date</th>
+              <th>Salary</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (employee of filteredEmployees; track employee.employeeId) {
+
+              <tr>
+
+                <td>{{ employee.employeeId }}</td>
+
+                <td>
+                  {{ employee.firstName }} {{ employee.lastName }}
+                </td>
+
+                <td>{{ employee.email }}</td>
+
+                <td>{{ employee.phoneNumber }}</td>
+
+                <td>{{ employee.departmentName || employee.departmentId }}</td>
+
+                <td>{{ employee.joiningDate | date:'dd-MM-yyyy' }}</td>
+
+                <td>{{ employee.salary | currency:'INR':'symbol':'1.0-0' }}</td>
+
+                <td>
+                  @if (employee.isActive) {
+                    <span class="badge bg-success">Active</span>
+                  }
+                  @else {
+                    <span class="badge bg-secondary">Inactive</span>
+                  }
+                </td>
+
+                <td class="text-nowrap">
+
+                  <button
+                    class="btn btn-warning btn-sm me-1"
+                    data-bs-toggle="modal"
+                    data-bs-target="#employeeModal"
+                    (click)="onEditEmployee(employee)">
+
+                    <i class="bi bi-pencil-square"></i>
+
+                  </button>
+
+                      <button
+                      class="btn btn-danger btn-sm"
+                      (click)="onDeleteEmployee(employee)"
+                      title="Deactivate Employee">
+                      <i class="bi bi-trash"></i>
+                    </button>
+
+                </td>
+
+              </tr>
+
+            }
+
+            @if (filteredEmployees.length === 0) {
+              <tr>
+                <td colspan="9" class="text-center text-muted py-4">
+                  No employees found.
+                </td>
+              </tr>
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+  </div>
+
+</div>
+
+
+<!-- Employee Add / Update Modal -->
+
+<form #employeeForm="ngForm" (ngSubmit)="onSaveEmployee(employeeForm)">
+
+  <div
+    class="modal fade"
+    id="employeeModal"
+    tabindex="-1">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+
+      <div class="modal-content">
+
+        <!-- Modal Header -->
+        <div class="modal-header">
+
+          <h5 class="modal-title">
+            {{ isEditMode ? 'Edit Employee' : 'Add Employee' }}
+          </h5>
+
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal">
+          </button>
+
+        </div>
+
+
+        <!-- Modal Body -->
+        <div class="modal-body">
+
+          <div class="row">
+
+            <!-- First Name -->
+            <div class="col-md-6 mb-3">
+
+              <label class="form-label">First Name</label>
+
+              <input
+                class="form-control"
+                [(ngModel)]="selectedEmployee.firstName"
+                name="firstName"
+                #firstName="ngModel"
+                required
+                minlength="2"
+                maxlength="100">
+
+              @if (firstName.invalid && (firstName.dirty || firstName.touched)) {
+                <div class="text-danger mt-1">
+                  @if (firstName.errors?.['required']) {
+                    <small>First name is required.</small>
+                  }
+                  @if (firstName.errors?.['minlength']) {
+                    <small>Minimum 2 characters required.</small>
+                  }
+                </div>
+              }
+
+            </div>
+
+
+            <!-- Last Name -->
+            <div class="col-md-6 mb-3">
+
+              <label class="form-label">Last Name</label>
+
+              <input
+                class="form-control"
+                [(ngModel)]="selectedEmployee.lastName"
+                name="lastName"
+                #lastName="ngModel"
+                required
+                minlength="2"
+                maxlength="100">
+
+              @if (lastName.invalid && (lastName.dirty || lastName.touched)) {
+                <div class="text-danger mt-1">
+                  @if (lastName.errors?.['required']) {
+                    <small>Last name is required.</small>
+                  }
+                  @if (lastName.errors?.['minlength']) {
+                    <small>Minimum 2 characters required.</small>
+                  }
+                </div>
+              }
+
+            </div>
+
+
+            <!-- Email -->
+            <div class="col-md-6 mb-3">
+
+              <label class="form-label">Email</label>
+
+              <input
+                type="email"
+                class="form-control"
+                [(ngModel)]="selectedEmployee.email"
+                name="email"
+                #email="ngModel"
+                required
+                email
+                maxlength="150">
+
+              @if (email.invalid && (email.dirty || email.touched)) {
+                <div class="text-danger mt-1">
+                  @if (email.errors?.['required']) {
+                    <small>Email is required.</small>
+                  }
+                  @if (email.errors?.['email']) {
+                    <small>Enter a valid email address.</small>
+                  }
+                </div>
+              }
+
+            </div>
+
+
+            <!-- Phone -->
+            <div class="col-md-6 mb-3">
+
+              <label class="form-label">Phone Number</label>
+
+              <input
+                type="tel"
+                class="form-control"
+                [(ngModel)]="selectedEmployee.phoneNumber"
+                name="phoneNumber"
+                #phoneNumber="ngModel"
+                required
+                maxlength="20">
+
+              @if (phoneNumber.invalid && (phoneNumber.dirty || phoneNumber.touched)) {
+                <div class="text-danger mt-1">
+                  @if (phoneNumber.errors?.['required']) {
+                    <small>Phone number is required.</small>
+                  }
+                </div>
+              }
+
+            </div>
+
+
+            <!-- Address -->
+            <div class="col-md-12 mb-3">
+
+              <label class="form-label">Address</label>
+
+              <input
+                class="form-control"
+                [(ngModel)]="selectedEmployee.address"
+                name="address"
+                maxlength="250">
+
+            </div>
+
+
+            <!-- DOB -->
+            <div class="col-md-6 mb-3">
+
+              <label class="form-label">Date of Birth</label>
+
+              <input
+                type="date"
+                class="form-control"
+                [(ngModel)]="selectedEmployee.dateOfBirth"
+                name="dateOfBirth"
+                #dateOfBirth="ngModel"
+                required>
+
+              @if (dateOfBirth.invalid && dateOfBirth.touched) {
+                <small class="text-danger">Date of birth is required.</small>
+              }
+
+            </div>
+
+
+            <!-- Joining Date -->
+            <div class="col-md-6 mb-3">
+
+              <label class="form-label">Joining Date</label>
+
+              <input
+                type="date"
+                class="form-control"
+                [(ngModel)]="selectedEmployee.joiningDate"
+                name="joiningDate"
+                #joiningDate="ngModel"
+                required>
+
+              @if (joiningDate.invalid && joiningDate.touched) {
+                <small class="text-danger">Joining date is required.</small>
+              }
+
+            </div>
+
+
+            <!-- Department Dropdown -->
+            <div class="col-md-6 mb-3">
+
+              <label class="form-label">Department</label>
+
+                  <select
+                      class="form-select"
+                      [(ngModel)]="selectedEmployee.departmentId"
+                      name="departmentId"
+                      #departmentId="ngModel"
+                      required>
+
+                      <option [ngValue]="null" disabled>Select Department</option>
+
+                      @for (department of departments; track department.departmentId) {
+                        <option [ngValue]="department.departmentId">
+                          {{ department.departmentName }}
+                        </option>
+                      }
+                    </select>
+
+              @if (departmentId.invalid && departmentId.touched) {
+                <small class="text-danger">Please select a department.</small>
+              }
+
+            </div>
+
+
+            <!-- Salary -->
+            <div class="col-md-6 mb-3">
+
+              <label class="form-label">Salary (₹)</label>
+
+              <input
+                type="number"
+                class="form-control"
+                [(ngModel)]="selectedEmployee.salary"
+                name="salary"
+                #salary="ngModel"
+                required
+                min="0"
+                max="999999999">
+
+              @if (salary.invalid && (salary.dirty || salary.touched)) {
+                <div class="text-danger mt-1">
+                  @if (salary.errors?.['required']) {
+                    <small>Salary is required.</small>
+                  }
+                  @if (salary.errors?.['min']) {
+                    <small>Salary cannot be negative.</small>
+                  }
+                  @if (salary.errors?.['max']) {
+                    <small>Maximum salary limit exceeded.</small>
+                  }
+                </div>
+              }
+
+            </div>
+
+
+            <!-- Status - Edit Only -->
+            @if (isEditMode) {
+
+              <div class="col-md-6 mb-3">
+
+                <label class="form-label">Employee Status</label>
+
+                <select
+                  class="form-select"
+                  [(ngModel)]="selectedEmployee.isActive"
+                  name="isActive">
+
+                  <option [ngValue]="true">Active</option>
+                  <option [ngValue]="false">Inactive</option>
+
+                </select>
+
+              </div>
+
+            }
+
+          </div>
+
+        </div>
+
+
+        <!-- Modal Footer -->
+        <div class="modal-footer">
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+            id="btnClose">
+
+            Cancel
+
+          </button>
+
+          <button
+            type="submit"
+            class="btn btn-success"
+            [disabled]="employeeForm.invalid || isSaving">
+
+            @if (isSaving) {
+              <span class="spinner-border spinner-border-sm me-1"></span>
+              Saving...
+            }
+            @else {
+              {{ isEditMode ? 'Update Employee' : 'Save Employee' }}
+            }
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</form>
+@if (showDeleteModal && employeeToDelete) {
+  <div class="delete-modal-overlay">
+
+    <div class="delete-modal">
+
+      <!-- Warning Icon -->
+      <div class="delete-icon">
+        <i class="bi bi-exclamation-triangle"></i>
+      </div>
+
+      <!-- Title -->
+      <h5>Deactivate Employee?</h5>
+
+      <!-- Message -->
+      <p>
+        Are you sure you want to deactivate
+        <strong>
+          {{ employeeToDelete.firstName }}
+          {{ employeeToDelete.lastName }}
+        </strong>?
+      </p>
+
+      <p class="delete-subtext">
+        This employee will no longer appear in the active employee list.
+      </p>
+
+      <!-- Buttons -->
+      <div class="delete-modal-actions">
+
+        <button
+          type="button"
+          class="btn btn-light"
+          (click)="cancelDelete()"
+          [disabled]="isDeleting">
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-danger"
+          (click)="confirmDeleteEmployee()"
+          [disabled]="isDeleting">
+
+          @if (isDeleting) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            Deactivating...
+          } @else {
+            <i class="bi bi-trash me-1"></i>
+            Deactivate
+          }
+
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+}

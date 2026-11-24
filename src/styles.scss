@@ -1,0 +1,35 @@
+@use '@iqx-limited/ngx-toastr/toastr' as toastr;
+
+@include toastr.styles();
+
+/* Compact Toastr */
+.toast-container .ngx-toastr {
+  width: 330px !important;
+  min-height: auto !important;
+  padding: 15px 15px 15px 60px !important;
+  margin-bottom: 8px !important;
+  border-radius: 8px !important;
+}
+
+/* Compact title and message */
+.toast-title {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.toast-message {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Close icon alignment */
+.toast-close-button {
+  font-size: 15px !important;
+  top: 5px !important;
+  right: 10px !important;
+}
+
+/* Progress bar */
+.toast-progress {
+  height: 4px !important;
+}
