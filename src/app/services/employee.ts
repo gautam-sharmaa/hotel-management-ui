@@ -15,7 +15,7 @@ export class EmployeeService {
   private config = inject(ConfigService);
 
   getEmployees(): Observable<Employee[]> {
-    return this.http.get<Employee[]>(this.config.apiBaseUrl);
+    return this.http.get<Employee[]>(`${this.config.apiBaseUrl}/api/employees`);
   }
 
   getEmployeeById(id: number): Observable<Employee> {
