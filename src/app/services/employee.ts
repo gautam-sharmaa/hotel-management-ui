@@ -1,4 +1,3 @@
-
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -14,27 +13,27 @@ export class EmployeeService {
   private http = inject(HttpClient);
   private config = inject(ConfigService);
 
+  private get employeesUrl(): string {
+    return `${this.config.apiBaseUrl}/api/employees`;
+  }
+
   getEmployees(): Observable<Employee[]> {
-    return this.http.get<Employee[]>(`${this.config.apiBaseUrl}/api/employees`);
+    return this.http.get<Employee[]>(this.employeesUrl);
   }
 
   getEmployeeById(id: number): Observable<Employee> {
-        debugger;
-    return this.http.get<Employee>(`${this.config.apiBaseUrl}/${id}`);
+    return this.http.get<Employee>(`${this.employeesUrl}/${id}`);
   }
 
   addEmployee(employee: CreateEmployee): Observable<Employee> {
-        debugger;
-    return this.http.post<Employee>(this.config.apiBaseUrl, employee);
+    return this.http.post<Employee>(this.employeesUrl, employee);
   }
 
   updateEmployee(id: number, employee: UpdateEmployee): Observable<void> {
-        debugger;
-    return this.http.put<void>(`${this.config.apiBaseUrl}/${id}`, employee);
+    return this.http.put<void>(`${this.employeesUrl}/${id}`, employee);
   }
 
   deleteEmployee(id: number): Observable<void> {
-        debugger;
-    return this.http.delete<void>(`${this.config.apiBaseUrl}/${id}`);
+    return this.http.delete<void>(`${this.employeesUrl}/${id}`);
   }
 }
