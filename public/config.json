@@ -1,3 +1,4 @@
 {
-  "apiBaseUrl": "http://localhost:32769"
+  "apiBaseUrl": "https://hotelmanagement-container-app.blackglacier-1b781875.southindia.azurecontainerapps.io"
+
 }

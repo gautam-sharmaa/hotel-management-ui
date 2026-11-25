@@ -39,3 +39,10 @@ jobs:
           DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' $IMAGE_TAG)
           echo "Extracted Immutable Digest: $DIGEST"
           echo "IMAGE_DIGEST=$DIGEST" >> $GITHUB_ENV
+
+      - name: Deploy Immutable Digest to Azure Container App
+        run: |
+          az containerapp update \
+            --name hotelmanagement-ui \
+            --resource-group HotelManagementRG \
+            --image ${{ env.IMAGE_DIGEST }}
