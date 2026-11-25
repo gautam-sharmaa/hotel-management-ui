@@ -1,10 +1,11 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideAppInitializer, inject } from '@angular/core';
 import { provideRouter } from '@angular/router';
 
 import { provideToastr } from '@iqx-limited/ngx-toastr';
 
 import { routes } from './app.routes';
 import { provideHttpClient } from '@angular/common/http';
+import { ConfigService } from '../../src/app/core/services/config';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -17,6 +18,10 @@ export const appConfig: ApplicationConfig = {
   preventDuplicates: true,
   progressBar: true,
   closeButton: true,
-})
+}),
+provideAppInitializer(() => {
+      const configService = inject(ConfigService);
+      return configService.loadConfig();
+    })
   ]
 };
