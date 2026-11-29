@@ -14,6 +14,6 @@ spec:
     spec:
       containers:
         - name: hotel-ui
-          image: hotelmanagementacr.azurecr.io/hotelmanagement-ui:f58e46cf97500be55c07ed56ad442aff0e6bf74d
+          image: hotelmanagementacr.azurecr.io/hotelmanagement-ui:b071a280394341addbb361d6bba76d77108d9776
           ports:
             - containerPort: 80
