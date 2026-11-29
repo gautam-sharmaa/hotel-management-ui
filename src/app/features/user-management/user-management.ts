@@ -227,7 +227,7 @@ cancelDelete(): void {
 
         error: (error) => {
           console.error('Add employee error:', error);
-           this.toastr.error(error.error?.message || 'Unable to add employee. Please try again.');
+           this.toastr.error(error.error?.message);
           this.isSaving = false;
         }
       });
