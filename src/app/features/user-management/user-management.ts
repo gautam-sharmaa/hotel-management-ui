@@ -229,6 +229,7 @@ cancelDelete(): void {
           console.error('Add employee error:', error);
            this.toastr.error(error.error?.message);
           this.isSaving = false;
+          this.cdr.markForCheck();
         }
       });
 
