@@ -1,48 +1,53 @@
-name: Build and Push Angular UI to ACR
+name: Build and Deploy to AKS
 
 on:
   push:
     branches:
-      - main
+      - aks-kubernetes
 
 permissions:
   id-token: write
   contents: read
 
-env:
-  ACR_LOGIN_SERVER: hotelmanagementacr.azurecr.io
-  IMAGE_NAME: hotelmanagement-ui
-
 jobs:
-  build-and-push:
+  deploy:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout Angular repository
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Login to Azure via OIDC
+      - name: Azure Login via OIDC
         uses: azure/login@v2
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Login to Azure Container Registry via Azure CLI
-        run: az acr login --name hotelmanagementacr
+      - name: Login to ACR
+        run: az acr login --name ${{ vars.ACR_NAME }}
 
-      - name: Build, Push and Extract Image Digest
+      - name: Build and Push Docker Image
         run: |
-          IMAGE_TAG="${{ env.ACR_LOGIN_SERVER }}/${{ env.IMAGE_NAME }}:${{ github.sha }}"
-          docker build -f Dockerfile -t $IMAGE_TAG .
-          docker push $IMAGE_TAG
-          DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' $IMAGE_TAG)
-          echo "Extracted Immutable Digest: $DIGEST"
-          echo "IMAGE_DIGEST=$DIGEST" >> $GITHUB_ENV
+          IMAGE_TAG=${{ github.sha }}
+          ACR_LOGIN_SERVER="${{ vars.ACR_NAME }}.azurecr.io"
+          docker build -t "$ACR_LOGIN_SERVER/hotelmanagement-ui:$IMAGE_TAG" .
+          docker push "$ACR_LOGIN_SERVER/hotelmanagement-ui:$IMAGE_TAG"
 
-      - name: Deploy Immutable Digest to Azure Container App
+      - name: Set AKS Credentials
         run: |
-          az containerapp update \
-            --name hotelmanagement-ui \
-            --resource-group HotelManagementRG \
-            --image ${{ env.IMAGE_DIGEST }}
+          az aks get-credentials \
+            --resource-group ${{ vars.AZURE_RESOURCE_GROUP }} \
+            --name ${{ vars.AKS_CLUSTER_NAME }} \
+            --overwrite-existing
+
+      - name: Apply Kubernetes Manifests
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+          ACR_LOGIN_SERVER: "${{ vars.ACR_NAME }}.azurecr.io"
+        run: |
+          sed -i "s|__IMAGE_TAG__|$IMAGE_TAG|g" k8s/ui-deployment.yaml
+          sed -i "s|__REGISTRY_URL__|$ACR_LOGIN_SERVER|g" k8s/ui-deployment.yaml
+
+          kubectl apply -f k8s/ui-service.yaml
+          kubectl apply -f k8s/ui-deployment.yaml
+          kubectl rollout status deployment/hotel-ui-deployment --timeout=180s

@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hotel-ui-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: hotel-ui
+  template:
+    metadata:
+      labels:
+        app: hotel-ui
+    spec:
+      containers:
+        - name: hotel-ui
+          image: __REGISTRY_URL__/hotelmanagement-ui:__IMAGE_TAG__
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 15
+            periodSeconds: 15
