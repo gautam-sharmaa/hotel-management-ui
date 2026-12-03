@@ -17,6 +17,13 @@ spec:
           image: __REGISTRY_URL__/hotelmanagement-ui:__IMAGE_TAG__
           ports:
             - containerPort: 80
+          resources:
+            requests:
+              cpu: "100m"      # 0.1 vCPU (Nginx static serving is light)
+              memory: "128Mi"  # 128 MiB RAM
+            limits:
+              cpu: "200m"      # Max 0.2 vCPU
+              memory: "256Mi"  # Max 256 MiB RAM  
           readinessProbe:
             httpGet:
               path: /
